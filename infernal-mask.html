@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infernal Mask | TNS</title>
+<meta name="description" content="The Infernal Mask by TNS: an advanced arcane command interface with three recorded Words of Command. Inspect it in 3D.">
+<meta name="theme-color" content="#0c0908">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23a3160d'/%3E%3Cpath d='M5 25 11 7h4L9 25zm8 0 6-18h4l-6 18zm8 0 6-18h4l-6 18z' fill='%23f3e8da'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700;800&family=Saira:wdth,wght@100..125,400..850&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="mask">
+<a class="skip" href="#words-of-command">Skip to content</a>
+<nav id="nav" aria-label="Main">
+  <a class="logo" href="index.html#entrance" aria-label="TNS home"><i></i>TNS</a>
+  <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+  <ul id="links">
+    <li><a href="index.html#universe">Company</a></li>
+    <li><a href="index.html#divisions">Divisions</a></li>
+    <li><a href="index.html#technology">Technology</a></li>
+    <li><a href="index.html#catalogue">Catalogue</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+</nav>
+<main>
+<section id="entrance" class="lit" aria-label="Interactive 3D model of the Infernal Mask">
+  <div id="lights"></div><div id="big" aria-hidden="true"></div><div id="tags" aria-hidden="true"></div>
+  <div id="title"><h1>Infernal Mask</h1><p>Three recorded Words of Command. Drag to rotate.</p></div>
+  <div class="tools"><div id="words" role="group" aria-label="Words of Command"></div><button class="btn" id="apart" aria-pressed="false">Take apart</button></div>
+</section>
+<section class="sec" id="words-of-command"><div class="wrap">
+  <h2>The wearer stays silent</h2>
+  <p>Certain runes, pronounced aloud with the correct intention, impose their meaning on physical reality. The energy comes from the electrical currents in the speaker’s own body, which is invariably fatal for humans. So we recorded Cuth-Than himself.</p>
+  <div class="runes" id="runes"></div>
+</div></section>
+<section class="sec" style="background:var(--red)"><div class="wrap">
+  <h2>Built around a voice</h2>
+  <p>A purpose-built helmet with an independent energy supply and a specialised acoustic system. The effects are imposed directly on the affected area and cannot be avoided through conventional physical means. The energy required scales with the combined mass and resistance of the targets.</p>
+  <p style="margin-top:20px;max-width:58ch">Every command originates from the wearer, who is excluded from the area of effect.</p>
+</div></section>
+<section class="sec" style="background:var(--bone);color:var(--black)"><div class="wrap">
+  <h2>Operational notice</h2>
+  <p>TNS strongly advises against attempting to reproduce, modify or independently interpret these recordings. Only the three approved Words of Command are available through the standard interface. Additional recordings remain under investigation and are not covered by the current warranty.</p>
+  <p style="margin-top:20px;max-width:58ch">For up-close and personal negotiations, we suggest the Liquidifier.</p>
+  <div class="acts" style="margin-top:32px"><a class="btn" style="background:var(--red);color:var(--bone)" href="index.html#contact">Request information</a><a class="btn line" href="index.html#aegis">More from AEGIS</a></div>
+</div></section>
+</main>
+<footer>
+  <div><a class="logo" href="index.html#entrance"><i></i>TNS</a><p>Tactical Negotiation Solutions, formerly Stellar Shipyards</p></div>
+  <div><h2>Divisions</h2><ul><li><a href="index.html#aegis">AEGIS Protection</a></li><li><a href="index.html#sentinel">SENTINEL Systems</a></li><li><a href="index.html#spectre">SPECTRE Sensors</a></li><li><a href="index.html#vanguard">VANGUARD Electronics</a></li><li><a href="index.html#atlas">ATLAS Robotics</a></li></ul></div>
+  <div><h2>Company</h2><ul><li><a href="index.html#universe">History</a></li><li><a href="infernal-mask.html">Infernal Mask</a></li><li><a href="index.html#contact">Contact</a></li></ul></div>
+  <div><h2>Resources</h2><ul><li><a href="downloads/TNS-Corporate-Product-Catalogue.pdf" download>Download catalogue</a></li><li><a href="legal.html">Legal and privacy</a></li></ul></div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/mask.js"></script>
+<script>
+{
+const nav=document.getElementById('nav'),menu=document.getElementById('menu'),set=o=>{nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',o);menu.textContent=o?'Close':'Menu'};
+menu.addEventListener('click',()=>set(!nav.classList.contains('open')));addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
+const solid=()=>nav.classList.toggle('solid',scrollY>innerHeight*.8);addEventListener('scroll',solid,{passive:true});solid();
+const $=i=>document.getElementById(i);
+$('words').innerHTML=Object.keys(RUNES).map(w=>`<button data-w="${w}" aria-pressed="false">${w}</button>`).join('');
+$('runes').innerHTML=[['DOWN','Forces all affected entities within a considerable radius towards the ground, biological and mechanical alike.'],['STOP','Suspends incoming projectiles and energy discharges in midair for the duration of the command.'],['TEAR','Attempts to separate and disassemble objects within a smaller radius. Less effective against materials with exceptional structural integrity.']].map(r=>`<article><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${RUNES[r[0]]}"/></svg><h3>${r[0]}</h3><p>${r[1]}</p></article>`).join('');
+if(window.THREE)setTimeout(()=>TNSMask.mount({stage:$('entrance'),before:$('tags'),big:$('big'),tags:$('tags'),shift:.15,pads:(W,H)=>W<=820?[210,150]:[56,70],onWord:w=>document.querySelectorAll('#words button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w))}).then(m=>{
+  window.__mask=m;let apart=false;
+  $('words').addEventListener('click',e=>{const b=e.target.closest('button');if(b)m.speak(b.dataset.w)});
+  $('apart').addEventListener('click',e=>{apart=!apart;m.explode(apart);e.currentTarget.textContent=apart?'Reassemble':'Take apart';e.currentTarget.setAttribute('aria-pressed',apart)});
+}).catch(e=>console.error(e)),30);
+}
+</script>
+</body>
+</html>

@@ -55,10 +55,12 @@ function stage(el,o={}){
     let src=main;for(let i=0;i<N;i++){mD.uniforms.t.value=src.texture;mD.uniforms.p.value.set(.5/src.width,.5/src.height).multiplyScalar(i?1.6:1);mD.uniforms.k.value=i?0:.85;pass(mD,dn[i]);src=dn[i]}
     for(let i=N-2;i>=0;i--){const t=i===N-2?dn[N-1]:up[i+1];mU.uniforms.t.value=t.texture;mU.uniforms.b.value=dn[i].texture;mU.uniforms.p.value.set(1/t.width,1/t.height);pass(mU,up[i])}
     U.tC.value=main.texture;U.tB.value=up[0].texture;pass(mC,null)};
-  let last=0,slow=0,cnt=0;
+  let last=0,slow=0,cnt=0,first=0,capped=false,tier='';const tiers={};
+  // every scene keeps its own resolution, so a heavy one does not blur the next
+  S.tier=k=>{tiers[tier]=[S.q,first];tier=k;const [q,f]=tiers[k]||[1,0];first=f;slow=cnt=0;if(q!==S.q){S.q=q;size()}};
   const loop=ms=>{if(!S.on||document.hidden){S.run=false;return}requestAnimationFrame(loop);const raw=(ms-last)/1000,dt=clamp(raw,0,.05);last=ms;S.t+=dt;
-    // lower the resolution step by step on slow graphics hardware
-    if(raw<.5){slow+=raw;if(++cnt===45){if(slow/45>.030&&S.q>.62){S.q*=.78;size()}slow=cnt=0}}
+    // lower the resolution step by step on slow graphics hardware; undo it when the browser itself caps the frame rate
+    if(raw<.5){slow+=raw;if(++cnt===45){const a=slow/45;if(a>.030&&!capped){if(S.q>.62){first=first||a;S.q*=.78;size()}else if(a>first*.94&&a<.045){capped=true;for(const k in tiers)delete tiers[k];S.q=1;size()}}slow=cnt=0}}
     S.shake*=exp(-dt*5);S.flash*=exp(-dt*7);S.frame&&S.frame(dt,S.t);S.draw()};
   S.cost=(n=20)=>{const g=R.getContext(),b=new Uint8Array(4),t=performance.now();for(let i=0;i<n;i++){S.frame&&S.frame(.001,S.t);S.draw()}g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);return+((performance.now()-t)/n).toFixed(1)};
   S.kick=()=>{if(!S.run&&S.on&&!document.hidden){S.run=true;last=performance.now();requestAnimationFrame(loop)}};
@@ -77,7 +79,7 @@ function merge(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().inve
   g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.keep){if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(o)}});
   for(const [m,L] of by){const P=[],Q=[];for(const o of L){let q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(inv.clone().multiply(o.matrixWorld));const a=q.attributes.position.array,n=q.attributes.normal.array;for(let i=0;i<a.length;i++){P.push(a[i]);Q.push(n[i])}o.parent.remove(o)}
     const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));const x=new THREE.Mesh(G,m);x.castShadow=x.receiveShadow=!m.isMeshBasicMaterial;out.add(x)}
-  g.add(...out.children.slice());return g}
+  if(out.children.length)g.add(...out.children.slice());return g}
 
 /* ---------- lightning ---------- */
 const jag=(a,b,amp,n=6)=>{let p=[a.clone(),b.clone()];for(let k=0;k<n;k++){const o=[p[0]];for(let i=1;i<p.length;i++){const u=p[i-1],w=p[i],l=u.distanceTo(w)*amp;o.push(u.clone().add(w).multiplyScalar(.5).add(V(random()-.5,random()-.5,random()-.5).multiplyScalar(l)),w)}p=o}return p};

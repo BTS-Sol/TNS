@@ -6,27 +6,36 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const P=window.TNS_PRODUCTS,by=id=>P.find(p=>p.id===id),LIVE=['colossus-mk2','quadcore-cataclyser','dragon-skin-shield','liquidifier','black-ichor','philosophers-shard','infernal-mask'];
+const P=window.TNS_PRODUCTS,by=id=>P.find(p=>p.id===id),LIVE=['colossus-mk2','quadcore-cataclyser','dragon-skin-shield','heavy-plasma-greatsword','hellraiser','astro-spider-mk3','liquidifier','black-hole-gauntlet','black-ichor','philosophers-shard','multicutter-3000','infernal-mask'];
 const DIV={
- aegis:{n:'AEGIS',full:'AEGIS Protection',img:'dragon-skin-shield',intro:'Personal protection, from tailored business suits to super-heavy combat armor.',plates:['taurus','dragon-skin-shield','gryphus','campus']},
- sentinel:{n:'SENTINEL',full:'SENTINEL Systems',img:'gaussian-rifle',intro:'Weapons systems for every distance, from close quarters to orbit.',plates:['dragons-breath','gaussian-rifle','black-ichor']},
+ aegis:{n:'AEGIS',full:'AEGIS Protection',img:'dragon-skin-shield',intro:'Personal protection, from tailored business suits to super-heavy combat armor.',plates:['dragon-skin-shield','taurus']},
+ sentinel:{n:'SENTINEL',full:'SENTINEL Systems',img:'heavy-plasma-greatsword',intro:'Weapons systems for every distance, from close quarters to orbit.',plates:['hellraiser','heavy-plasma-greatsword']},
  spectre:{n:'SPECTRE',full:'SPECTRE Sensors',img:'spectre',intro:'Environmental intelligence and counterintelligence.',plates:[]},
- vanguard:{n:'VANGUARD',full:'VANGUARD Electronics',img:'lightning-in-a-bottle',intro:'Operational AI, wearable computing and power beyond conventional limits.',plates:['lightning-in-a-bottle','superconduction-battery','scc']},
- atlas:{n:'ATLAS',full:'ATLAS Robotics',img:'colossus',intro:'Autonomous walkers, hover platforms and aeronautics.',plates:['colossus-mk2','astro-cargo']}};
+ vanguard:{n:'VANGUARD',full:'VANGUARD Electronics',img:'lightning-in-a-bottle',intro:'Operational AI, wearable computing and power beyond conventional limits.',plates:['lightning-in-a-bottle','superconduction-battery']},
+ atlas:{n:'ATLAS',full:'ATLAS Robotics',img:'colossus',intro:'Autonomous walkers, hover platforms and aeronautics.',plates:['colossus-mk2']}};
+// without WebGL the armory is left out and its buttons lead to the specification
+const GL=!!(window.THREE&&window.FX)&&(()=>{try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch{return false}})();
+if(!GL){$('#armory').hidden=true;$$('a[href="#armory"]').forEach(a=>(a.closest('li')||a).remove());$$('[data-live]').forEach(b=>{b.dataset.open=b.dataset.live;b.removeAttribute('data-live')})}
 const src=n=>`assets/img/${n}.jpg`;
-const live=p=>p.id==='lightning-in-a-bottle'?`<a class="btn" href="#entrance" data-shut>Discharge it yourself</a>`:LIVE.includes(p.id)?`<button class="btn" data-live="${p.id}">Try it in the armory</button>`:'';
+const live=p=>!GL?'':p.id==='lightning-in-a-bottle'?`<a class="btn" href="#entrance" data-shut>Discharge it yourself</a>`:LIVE.includes(p.id)?`<button class="btn" data-live="${p.id}">Try it in the armory</button>`:'';
 
 /* ---------- render ---------- */
 $('#doors').innerHTML=Object.entries(DIV).map(([k,d])=>`<a href="#${k}" data-div="${k}"><img src="${src(d.img)}" alt="" loading="lazy"><div><b>${d.n}</b><span>${esc(d.intro)}</span></div></a>`).join('');
 const plate=p=>`<article class="plate"><figure class="door"><img src="${src(p.img)}" alt="${esc(p.alt)}" loading="lazy"></figure><div class="txt"><h3>${esc(p.name)}</h3><p>${esc(p.line)}</p><div class="key">${p.feats.slice(0,2).map(f=>`<div><b>${esc(f[0])}</b>${esc(f[1])}</div>`).join('')}</div><div class="acts">${live(p)}<button class="link" data-open="${p.id}">Full specification</button></div></div></article>`;
 const arrow=d=>`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d<0?'M12 3 5 10l7 7':'M8 3l7 7-7 7'}"/></svg>`;
+const KEYS=Object.keys(DIV),onward=k=>{const n=KEYS[(KEYS.indexOf(k)+1)%KEYS.length];return`<a class="onward" href="#${n}" data-div="${n}"><span>Next division</span><b>${DIV[n].n}</b></a>`};
 for(const [k,d] of Object.entries(DIV)){
   const all=P.filter(p=>p.div===k),open=all.filter(p=>!p.status&&!d.plates.includes(p.id)&&p.id!=='astro-spider-mk3'),locked=all.filter(p=>p.status),sec=$('#'+k);
   const rack=open.length?`<div class="rackhead"><h3>${k==='vanguard'?'Models and companions':'More from '+d.n}</h3><div><button data-roll="-1" aria-label="Previous products">${arrow(-1)}</button><button data-roll="1" aria-label="Next products">${arrow(1)}</button></div></div><div class="rack" tabindex="0" role="group" aria-label="${d.full} products">${open.map(p=>`<button data-open="${p.id}"><span class="pic"><img src="${src(p.img)}" alt="${esc(p.alt)}" loading="lazy"></span><b>${esc(p.name)}</b>${esc(p.kind)}</button>`).join('')}</div>`:'';
   const lock=locked.length?`<div class="locked">${locked.map(p=>`<button data-open="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.kind)}</span><i>${esc(p.status)}</i></button>`).join('')}</div>`:'';
-  if(k==='spectre'){sec.innerHTML=`<div id="lens"><img class="dim" src="${src(d.img)}" alt="" loading="lazy"><img class="see" src="${src(d.img)}" alt="Sensor test chamber lined with blue absorbers" loading="lazy"><header><h2>${d.n}</h2><p>${esc(d.intro)}</p></header></div><div class="wrap">${lock}</div>`;continue}
-  let extra='';if(k==='atlas'){const p=by('astro-spider-mk3');extra=`<div id="spider"><figure><img src="${src(p.img)}" alt="${esc(p.alt)}" loading="lazy"><span id="spots"></span></figure><div class="note" aria-live="polite"><b>${esc(p.name)}</b><p>${esc(p.line)}</p></div><button class="link" data-open="${p.id}">Full specification</button></div>`}
-  sec.innerHTML=`<div class="wrap"><header><h2>${d.n}</h2><p>${esc(d.intro)}</p></header>${extra}${d.plates.map(id=>plate(by(id))).join('')}${rack}${lock}</div>`}
+  if(k==='spectre'){sec.innerHTML=`<div id="lens"><img class="dim" src="${src(d.img)}" alt="" loading="lazy"><img class="see" src="${src(d.img)}" alt="Sensor test chamber lined with blue absorbers" loading="lazy"><header><h2>${d.n}</h2><p>${esc(d.intro)}</p></header></div><div class="wrap">${lock}${onward(k)}</div>`;continue}
+  let extra='';if(k==='atlas'){const p=by('astro-spider-mk3');extra=`<div id="spider"><figure><img src="${src(p.img)}" alt="${esc(p.alt)}" loading="lazy"><span id="spots"></span></figure><div class="note" aria-live="polite"><b>${esc(p.name)}</b><p>${esc(p.line)}</p></div><div class="acts">${live(p)}<button class="link" data-open="${p.id}">Full specification</button></div></div>`}
+  sec.innerHTML=`<div class="wrap"><header><h2>${d.n}</h2><p>${esc(d.intro)}</p></header>${extra}${d.plates.map(id=>plate(by(id))).join('')}${rack}${lock}${onward(k)}</div>`}
+
+/* one division at a time: the doors stay, the room behind them changes */
+let room='';const enterRoom=k=>{if(!DIV[k]||k===room)return;room=k;for(const n of KEYS)$('#'+n).hidden=n!==k;$$('#doors a').forEach(a=>a.dataset.div===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));dispatchEvent(new Event('resize'))};
+document.addEventListener('click',e=>{const a=e.target.closest('#doors a,.onward');if(!a)return;e.preventDefault();const k=a.dataset.div;enterRoom(k);history.replaceState(null,'','#'+k);$('#'+k).scrollIntoView({behavior:a.classList.contains('onward')||calm?'auto':'smooth'});const h=$('#'+k+' h2');h.tabIndex=-1;h.focus({preventScroll:true})});
+const fromHash=()=>{const k=location.hash.slice(1);if(DIV[k]){enterRoom(k);$('#'+k).scrollIntoView()}};enterRoom('aegis');addEventListener('hashchange',fromHash);if(DIV[location.hash.slice(1)])setTimeout(fromHash);
 
 /* ---------- navigation ---------- */
 const nav=$('#nav'),menu=$('#menu'),snd=window.FX&&FX.snd,sb=$('#sound');
@@ -37,9 +46,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 if(snd){const show=()=>{sb.textContent=snd.on?'Sound on':'Sound off';sb.setAttribute('aria-pressed',snd.on)};show();sb.addEventListener('click',()=>{snd.on=!snd.on;show();if(snd.on)snd.clank(.3)})}else sb.hidden=true;
 
 /* ---------- scroll choreography ---------- */
+const CH=[['entrance','Operation Split 7'],['universe','The company'],['scarrow','Scarrow'],['aftermath','Aftermath'],['armory','The armory'],['divisions','Five divisions'],['catalogue','Catalogue'],['contact','Contact']],rail=$('#rail');if(!GL)CH.splice(CH.findIndex(c=>c[0]==='armory'),1);rail.innerHTML=CH.map(([id,n])=>`<a href="#${id}"><span>${n}</span></a>`).join('');const marks=$$('a',rail);let mark=-1;
 const doors=$$('.door'),reels=$$('.scenes').map(r=>({v:$$('.view img',r),s:$$('article',r),i:0}));let lastY=scrollY,queued=false;
 function onScroll(){queued=false;const h=innerHeight,y=scrollY;
   nav.classList.toggle('solid',y>h*.8);nav.classList.toggle('away',y>lastY+2&&y>h&&!nav.classList.contains('open')?true:y<lastY-2||y<h?false:nav.classList.contains('away'));lastY=y;
+  nav.style.setProperty('--p',(y/Math.max(1,document.documentElement.scrollHeight-h)).toFixed(4));let m=0;CH.forEach(([id],i)=>{const e=document.getElementById(id);if(!e.hidden&&e.getBoundingClientRect().top<=h*.5)m=i});if(m!==mark){mark=m;marks.forEach((a,i)=>i===m?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}rail.classList.toggle('on',y>h*.5);
   for(const r of reels){let i=0;r.s.forEach((s,j)=>{if(s.getBoundingClientRect().top<=h/2)i=j});if(i!==r.i){r.i=i;r.v.forEach((v,j)=>v.classList.toggle('on',i===j))}}
   if(!calm)for(const d of doors){const r=d.getBoundingClientRect();if(r.bottom>-200&&r.top<h+200){const v=clamp((h-r.top)/(h*.72),0,1);d.style.setProperty('--o',(1-(1-v)**3).toFixed(3))}}}
 addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(onScroll)}},{passive:true});addEventListener('resize',onScroll);onScroll();
@@ -76,14 +87,16 @@ const soon=(el,fn,m='900px')=>{const io=new IntersectionObserver(e=>{if(e.some(x
 const shelf=$('#shelf');let wanted='colossus-mk2';
 shelf.innerHTML=LIVE.map(id=>`<button data-item="${id}" aria-pressed="false">${esc(by(id).name)}</button>`).join('');
 function pick(id){wanted=id;if(armory)armory.show(id)}
-{const sec=$('#armory'),meter=$('#i-meter');
+const turn=d=>pick(LIVE[(LIVE.indexOf(wanted)+d+LIVE.length)%LIVE.length]);$$('[data-turn]').forEach(b=>{b.innerHTML=arrow(+b.dataset.turn);b.addEventListener('click',()=>turn(+b.dataset.turn))});$('#i-next').addEventListener('click',()=>turn(1));
+{const sec=$('#armory'),meter=$('#i-meter');let ahead=0;
+ addEventListener('keydown',e=>{if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||film.on||dlg.open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.closest('.rack'))return;const r=sec.getBoundingClientRect();if(sec.hidden||r.top>innerHeight*.4||r.bottom<innerHeight*.6)return;e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)});
  const ui={say:t=>$('#i-say').textContent=t,meter:k=>{meter.hidden=k<0;meter.style.setProperty('--k',k)},save:v=>$('#i-save').hidden=!v,verb:t=>$('#i-act span').textContent=t,load:v=>sec.classList.toggle('loading',v),
-  item(id,I){const p=by(id);sec.dataset.div=p.div;$('#i-kind').textContent=p.kind;$('#i-name').textContent=p.name;$('#i-act span').textContent=I.verb;$('#i-say').textContent=p.line;$('#i-film').hidden=!I.film;$('#i-spec').dataset.open=id;$('#i-save').hidden=true;meter.hidden=true;
+  item(id,I){const p=by(id);sec.dataset.div=p.div;$('#i-kind').textContent=p.kind;$('#i-name').textContent=p.name;$('#i-act span').textContent=I.verb;$('#i-say').textContent=p.line;$('#i-film').hidden=!I.film;$('#i-spec').dataset.open=id;$('#i-save').hidden=true;meter.hidden=true;const n=LIVE.indexOf(id);$('#i-count').textContent=`${n+1} of ${LIVE.length}`;$('#i-next').textContent=`Next: ${by(LIVE[(n+1)%LIVE.length]).name}`;clearTimeout(ahead);ahead=setTimeout(()=>{if(armory&&armory.S.on&&!film.on)armory.pre(LIVE[(n+1)%LIVE.length])},3200);
    $$('button',shelf).forEach(b=>{const on=b.dataset.item===id;b.setAttribute('aria-pressed',on);if(on){const l=b.offsetLeft-20;if(l<shelf.scrollLeft||b.offsetLeft+b.offsetWidth>shelf.scrollLeft+shelf.clientWidth)shelf.scrollTo({left:l,behavior:calm?'auto':'smooth'})}})}};
  shelf.addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(b)pick(b.dataset.item)});
  $('#i-act').addEventListener('click',()=>armory&&armory.act());$('#i-save').addEventListener('click',()=>armory&&armory.save());
  film.armory=()=>{if(!armory)try{armory=window.__armory=TNSArsenal(sec,ui);if(!film.on)armory.show(wanted)}catch(e){console.error(e);sec.hidden=true}return armory};film.back=()=>armory&&armory.show(wanted);
- if(window.THREE&&window.FX)soon(sec,film.armory);else sec.hidden=true}
+ if(GL)soon(sec,film.armory);else sec.hidden=true}
 
 /* ---------- invasion of Scarrow ---------- */
 {const sec=$('#scarrow'),hud=$('#hud'),cross=$('#cross'),go=$('#sc-go'),t=$('#sc-t');let G=null,best=0,lt=-1,lh=-1;try{best=+localStorage.getItem('tns-scarrow')||0}catch{}
@@ -113,7 +126,7 @@ function pick(id){wanted=id;if(armory)armory.show(id)}
  const CUES=[[.4,()=>{const g=film.invasion();if(g){borrow(g.S);g.S.on=false}}],[2.5,warm('dragon-skin-shield')],[5.6,warm('colossus-mk2')],[7.6,warm('black-ichor')],
   [9.3,()=>{const g=film.invasion();if(g)for(let i=0;i<4;i++)g._.spawn(i===1)}],[10.6,()=>{const g=film.invasion();if(g)for(let i=0;i<3;i++)g._.spawn(i===0)}],
   ...[14.0,14.25,14.45,14.6].map(t=>[t,()=>{const g=film.invasion(),s=g&&g._.ships().slice().sort((a,b)=>b.u-a.u)[0];if(s)g._.kill(s)}]),
-  [20.85,()=>X&&X.press(true)],[22.5,()=>X&&X.press(false)],[26.6,volley],[33.15,volley],[34.1,volley],[36,volley],[49.7,()=>{if(!X)return;FX.snd.vol(quiet?0:1);X.fire()}]];
+  [20.85,()=>X&&X.press(true)],[22.5,()=>X&&X.press(false)],[26.6,volley],[32.6,()=>{const m=armory&&armory.made['dragon-skin-shield'];if(m&&armory.cur==='dragon-skin-shield')m.dragon(armory.S.t)}],[36,volley],[49.7,()=>{if(!X)return;FX.snd.vol(quiet?0:1);X.fire()}]];
  const lit=S=>{for(const s of [X&&X.S,...lent])if(s){s.on=s===S;s.kick();s.cv.classList.toggle('on',s===S)}};
  const enter=i=>{const [,a,still]=SHOTS[i];let S=null,el=null;
    if(a==='#rock'){S=X&&X.S;if(!S)el=pic('split-7')}

@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#050404">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23a3160d'/%3E%3Cpath d='M5 25 11 7h4L9 25zm8 0 6-18h4l-6 18zm8 0 6-18h4l-6 18z' fill='%23f3e8da'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=3">
 </head>
 <body>
-<a class="skip" href="#armory">Skip to content</a>
+<a class="skip" href="#universe">Skip to content</a>
 <nav id="nav" aria-label="Main">
   <a class="logo" href="#entrance" aria-label="TNS home"><i></i>TNS</a>
   <div class="right">
     <ul id="links">
-      <li><a href="#armory">Armory</a></li>
       <li><a href="#universe">Company</a></li>
+      <li><a href="#armory">Armory</a></li>
       <li><a href="#divisions">Divisions</a></li>
       <li><a href="#catalogue">Catalogue</a></li>
       <li><a href="#contact">Contact</a></li>
@@ -29,6 +29,7 @@
     <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
   </div>
 </nav>
+<nav id="rail" aria-label="Chapters"></nav>
 <main>
 
 <section id="entrance" class="stage" aria-label="Entrance: Operation Split 7">
@@ -43,23 +44,6 @@
   </div>
   <div id="film"><button id="pause">Pause</button><div id="bar"><i></i></div><button id="skip">Skip film</button></div>
   <audio id="audio" src="assets/audio/tns-film.mp3" preload="metadata"></audio>
-</section>
-
-<section id="quote">
-  <img src="assets/img/kessler.jpg" alt="Dr. Elias Kessler in his office, wearing a TNS lapel pin" loading="lazy">
-  <blockquote><q>Technological superiority is not the end of conflict, but the beginning of its resolution!</q><p>Dr. Elias Kessler</p></blockquote>
-</section>
-
-<section id="armory" class="stage" aria-labelledby="arm-h">
-  <div class="veil"></div>
-  <header><h2 id="arm-h">The armory</h2><p>Seven products, fully operational. Go ahead.</p></header>
-  <div id="item">
-    <p id="i-kind"></p><h3 id="i-name"></h3>
-    <div class="acts"><button class="btn hot" id="i-act"><i></i><span></span></button><button class="link" id="i-spec">Full specification</button><button class="link" id="i-save" hidden>Save this original</button><a class="link" id="i-film" href="infernal-mask.html" hidden>Watch the film</a></div>
-    <div id="i-meter" hidden><i></i></div>
-    <p id="i-say" aria-live="polite"></p>
-  </div>
-  <div id="shelf" role="group" aria-label="Choose a product"></div>
 </section>
 
 <section id="universe">
@@ -93,16 +77,34 @@
   <div class="scenes">
     <div class="view" aria-hidden="true"><img class="on" src="assets/img/scarrow.jpg" alt="" loading="lazy"><img src="assets/img/dragon.jpg" alt="" loading="lazy"><img src="assets/img/cuth-than.jpg" alt="" loading="lazy"></div>
     <div class="steps">
-      <article><h3>Company property</h3><p>We intercepted their heavy destroyers in orbit and deployed battle droids and ground personnel, some wearing the first Taurus Combat Armor. The invasion was repelled.</p><p>The surviving Gorgonites were incorporated into TNS operations. They continue to serve in this capacity.</p></article>
-      <article><h3>The Scarrow Dragon Program</h3><p>The High Oracle authorized TNS to breed a single species of dragon under strict supervision. As living weapons they proved impractical. Their anatomy, and the way they produce and discharge concentrated energy, proved exceptionally valuable. It led to the Dragon’s Breath system, and to new armor and energy weapons.</p></article>
-      <article><h3>The Cuth-Than Incident</h3><p>Worshippers summoned the Outer God Cuth-Than into our reality through a portal. TNS overcame the entity and built a dedicated containment facility around it. Research into its body, its cosmic language and the substance recovered from the portal gave us Cosmic Runework and new exotic materials.</p><p>The continued cooperation of the entity, where applicable, is appreciated.</p></article>
+      <article><h3>Company property</h3><p>We intercepted their heavy destroyers in orbit and deployed battle droids and ground personnel, some wearing the first Taurus Combat Armor. The invasion was repelled.</p><p>The surviving Gorgonites were incorporated into TNS operations. They continue to serve in this capacity.</p><div class="acts"><button class="link" data-open="taurus">Taurus Combat Armor</button></div></article>
+      <article><h3>The Scarrow Dragon Program</h3><p>The High Oracle authorized TNS to breed a single species of dragon under strict supervision. As living weapons they proved impractical. Their anatomy, and the way they produce and discharge concentrated energy, proved exceptionally valuable. It led to the Dragon’s Breath system, and to new armor and energy weapons.</p><div class="acts"><button class="btn line" data-live="dragon-skin-shield">Dragon Skin Shield</button><button class="link" data-open="dragons-breath">Dragon’s Breath</button></div></article>
+      <article><h3>The <span class="nb">Cuth-Than</span> Incident</h3><p>Worshippers summoned the Outer God Cuth-Than into our reality through a portal. TNS overcame the entity and built a dedicated containment facility around it. Research into its body, its cosmic language and the substance recovered from the portal gave us Cosmic Runework and new exotic materials.</p><p>The continued cooperation of the entity, where applicable, is appreciated.</p><div class="acts"><button class="btn line" data-live="heavy-plasma-greatsword">Heavy Plasma Greatsword</button><button class="btn line" data-live="black-ichor">Black Ichor</button></div></article>
     </div>
   </div>
 </section>
 
+<section id="armory" class="stage" aria-labelledby="arm-h">
+  <div class="veil"></div>
+  <header><h2 id="arm-h">The armory</h2><p>Twelve products, fully operational. Go ahead.</p></header>
+  <div id="turn"><button data-turn="-1" aria-label="Previous product"></button><output id="i-count"></output><button data-turn="1" aria-label="Next product"></button></div>
+  <div id="item">
+    <p id="i-kind"></p><h3 id="i-name"></h3>
+    <div class="acts"><button class="btn hot" id="i-act"><i></i><span></span></button><button class="link" id="i-spec">Full specification</button><button class="link" id="i-save" hidden>Save this original</button><a class="link" id="i-film" href="infernal-mask.html" hidden>Watch the film</a><button class="link" id="i-next"></button></div>
+    <div id="i-meter" hidden><i></i></div>
+    <p id="i-say" aria-live="polite"></p>
+  </div>
+  <div id="shelf" role="group" aria-label="Choose a product"></div>
+</section>
+
+<section id="quote">
+  <img src="assets/img/kessler.jpg" alt="Dr. Elias Kessler in his office, wearing a TNS lapel pin" loading="lazy">
+  <blockquote><q>Technological superiority is not the end of conflict, but the beginning of its resolution!</q><p>Dr. Elias Kessler</p></blockquote>
+</section>
+
 <section id="divisions">
   <h2>Five divisions</h2>
-  <div id="doors"></div>
+  <nav id="doors" aria-label="Divisions"></nav>
 </section>
 
 <div id="technology">
@@ -152,13 +154,17 @@
 
 <dialog id="dossier" aria-labelledby="d-name"></dialog>
 
-<script src="js/vendor/three.min.js" defer></script>
-<script src="js/fx.js" defer></script>
-<script src="js/split7.js" defer></script>
-<script src="js/mask.js" defer></script>
-<script src="js/arsenal.js" defer></script>
-<script src="js/invasion.js" defer></script>
-<script src="js/products.js" defer></script>
-<script src="js/site.js" defer></script>
+<script src="js/vendor/three.min.js?v=3" defer></script>
+<script src="js/fx.js?v=3" defer></script>
+<script src="js/split7.js?v=3" defer></script>
+<script src="js/mask.js?v=3" defer></script>
+<script src="js/forge.js?v=3" defer></script>
+<script src="js/walkers.js?v=3" defer></script>
+<script src="js/relics.js?v=3" defer></script>
+<script src="js/gravity.js?v=3" defer></script>
+<script src="js/arsenal.js?v=3" defer></script>
+<script src="js/invasion.js?v=3" defer></script>
+<script src="js/products.js?v=3" defer></script>
+<script src="js/site.js?v=3" defer></script>
 </body>
 </html>

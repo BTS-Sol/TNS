@@ -82,26 +82,12 @@ function mesh(f,lo,hi,c){ // surface nets with coarse culling
 /* ---------- Scene ---------- */
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ICE=0x7dbbff;
-async function mount(o){
-  const {stage,before,big=null,tags=null,pads=()=>[0,0],onWord=()=>{},shift=.07}=o;
-  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
-  R.setPixelRatio(min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
-  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-  stage.insertBefore(R.domElement,before);
-  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,60);
-  { // studio light as environment
-    const e=new THREE.Scene(),box=(x,y,z,w,h,d,r,g,b)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b)}));m.position.set(x,y,z);e.add(m)};
-    const room=new THREE.Mesh(new THREE.SphereGeometry(20,24,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,color:new THREE.Color(.20,.05,.04)}));e.add(room);
-    box(-8,7,7,6,5,.5,9,9.4,10);box(9,3,3,.5,9,4,5,5.4,6);box(-10,0,-4,.5,8,5,7,1.3,.7);box(10,-1,-6,.5,8,5,7,1.3,.7);box(0,11,-2,9,.5,5,4,4,4.2);box(0,-9,3,14,.5,10,1,.18,.1);
-    const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromScene(e,.03).texture}
-  const key=new THREE.DirectionalLight(0xfff4ea,1.7);key.position.set(-4,7,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0006;key.shadow.normalBias=.02;
-  Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});sc.add(key);
-  const mouthL1=new THREE.PointLight(ICE,0,5);mouthL1.position.set(0,-.7,1.5);sc.add(mouthL1);
-
+/* the mask itself, reusable on any stage */
+async function model(){
   const metal=new THREE.MeshStandardMaterial({color:0x181a1f,metalness:.82,roughness:.36,envMapIntensity:.7}),
         dark=new THREE.MeshStandardMaterial({color:0x0d0e11,metalness:.75,roughness:.45,envMapIntensity:.7});
   const lit=()=>new THREE.MeshBasicMaterial({color:ICE});
-  const mask=new THREE.Group();sc.add(mask);
+  const mask=new THREE.Group();
   const part={},add=(name,m)=>{(part[name]||(part[name]=new THREE.Group(),mask.add(part[name]),part[name])).add(m);m.castShadow=m.receiveShadow=true;return m};
   const tick=()=>new Promise(r=>setTimeout(r));
 
@@ -145,6 +131,24 @@ async function mount(o){
   ring(.60,.085,-1.27,metal);ring(.60,.05,-1.40,dark);ring(.56,.022,-1.475,lit());
   for(const a of [-.62,-.21,.21,.62]){const x=sin(a)*.74,z=-.3-cos(a)*.74,k=(r,h,y,m)=>{const c=add('collar',new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),m));c.position.set(x,y,z)};
     k(.125,.62,-1.28,dark);k(.135,.10,-.98,metal);k(.135,.10,-1.58,metal);k(.129,.03,-1.28,lit())}
+  return{mask,part,mouths,eyes,tips,U,drawRune,metal,dark,lit}}
+async function mount(o){
+  const {stage,before,big=null,tags=null,pads=()=>[0,0],onWord=()=>{},shift=.07}=o;
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  R.setPixelRatio(min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
+  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.insertBefore(R.domElement,before);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,60);
+  { // studio light as environment
+    const e=new THREE.Scene(),box=(x,y,z,w,h,d,r,g,b)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b)}));m.position.set(x,y,z);e.add(m)};
+    const room=new THREE.Mesh(new THREE.SphereGeometry(20,24,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,color:new THREE.Color(.07,.016,.012)}));e.add(room);
+    box(-8,7,7,6,5,.5,9,9.4,10);box(9,3,3,.5,9,4,5,5.4,6);box(-10,0,-4,.5,8,5,7,1.3,.7);box(10,-1,-6,.5,8,5,7,1.3,.7);box(0,11,-2,9,.5,5,4,4,4.2);box(0,-9,3,14,.5,10,1,.18,.1);
+    const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromScene(e,.03).texture}
+  const key=new THREE.DirectionalLight(0xfff4ea,1.7);key.position.set(-4,7,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0006;key.shadow.normalBias=.02;
+  Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});sc.add(key);
+  const mouthL1=new THREE.PointLight(ICE,0,5);mouthL1.position.set(0,-.7,1.5);sc.add(mouthL1);
+
+  const {mask,part,mouths,eyes,tips,U,drawRune,metal,dark,lit}=await model();sc.add(mask);
   const FLOOR=-2.3,stand=new THREE.Group();mask.add(stand);
   const st=(r1,r2,h,y)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,64),dark);m.position.set(0,y,-.3);m.castShadow=m.receiveShadow=true;stand.add(m)};
   st(.09,.09,1.4,-1.6);st(.62,.7,.09,FLOOR+.045);
@@ -234,5 +238,5 @@ async function mount(o){
   requestAnimationFrame(frame);
   return{speak,explode:v=>{exT=v?1:0;userYaw=0;if(tags)tags.classList.toggle('on',!!v)},hush:()=>{if(!word)return;word=null;drawRune('STOP',false);onWord(null)},reveal:v=>{lumT=v?1:.16;nearT=v?1:.62},word:()=>word,resize:size}
 }
-window.TNSMask={mount,mesh};
+window.TNSMask={mount,mesh,model};
 }

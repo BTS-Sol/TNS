@@ -114,4 +114,4 @@ S.frame=(dt,t)=>{
   if(!calm){S.pos.x+=((S.ptr.in?S.ptr.x*.35:0)-S.pos.x)*(1-exp(-dt*2));S.pos.y+=((S.ptr.in?S.ptr.y*.2:0)-S.pos.y)*(1-exp(-dt*2))}
   S.pos.z=9-(busy?0:chg*.55);S.look.set(S.pos.x*.35,S.pos.y*.35,0)};
 S.frame(0,0);S.draw();
-return{press,fire:()=>{if(t0<0)fire()},busy:()=>t0>=0,S,get logo(){return logo},tris:P.length/9}};
+return{press,rock(){logo=goal=false;t0=-1;chg=0;hold=false;U.uHeat.value=0;for(const c of ch)c.o.set(0,0,0)},fire:()=>{if(t0<0)fire()},busy:()=>t0>=0,S,get logo(){return logo},tris:P.length/9}};

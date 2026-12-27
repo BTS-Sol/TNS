@@ -32,12 +32,17 @@
 <main>
 
 <section id="entrance" class="stage" aria-label="Entrance: Operation Split 7">
+  <div id="reel" aria-hidden="true"></div>
   <div class="veil"></div>
+  <p id="cap" aria-live="off"></p>
   <div id="title">
     <h1>Tactical Negotiation Solutions</h1>
     <p id="brief">Split 7, the infamous breakaway asteroid. Lightning in a Bottle, 100 million volts. Begin the negotiation.</p>
-    <div class="trigger"><button id="charge" class="btn hot"><i></i><span>Hold to discharge</span></button><output id="volts" aria-live="off">0 V</output></div>
+    <div class="trigger"><button id="charge" class="btn hot"><i></i><span>Hold to discharge</span></button><output id="volts" aria-live="off">0 V</output><button class="link" id="replay" hidden>Watch the film</button></div>
+    <div class="acts" id="gate" hidden><button class="btn" id="enter">Enter with sound</button><button class="btn line" id="mute">Enter in silence</button><button class="link" id="nofilm">Skip the film</button></div>
   </div>
+  <div id="film"><button id="pause">Pause</button><div id="bar"><i></i></div><button id="skip">Skip film</button></div>
+  <audio id="audio" src="assets/audio/tns-film.mp3" preload="metadata"></audio>
 </section>
 
 <section id="quote">

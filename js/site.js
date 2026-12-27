@@ -58,18 +58,19 @@ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-shut
   const a=e.target.closest('[data-ask]');if(a){const p=by(a.dataset.ask);dlg.close();$('#c-div').value=DIV[p.div].full;if(!$('#c-msg').value)$('#c-msg').value=`I would like to receive information about ${p.name}.`;$('#contact').scrollIntoView();$('#c-name').focus({preventScroll:true})}});
 
 /* ---------- entrance: Operation Split 7 ---------- */
+const film={on:false};
 const soon=(el,fn,m='900px')=>{const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();fn()}},{rootMargin:m});io.observe(el)};
 {const st=$('#entrance'),b=$('#charge'),bt=$('span',b),v=$('#volts'),br=$('#brief');let X=null,lk=-1,keyed=-9999;
  const ui={volts(k){k=Math.round(k*200)/200;if(k===lk)return;lk=k;v.textContent=Math.round(k*1e8).toLocaleString('en-US')+' V';v.style.setProperty('--k',k);b.style.setProperty('--k',k)},
   fired(toLogo){b.disabled=true;st.classList.toggle('split',toLogo);br.textContent=toLogo?'A single discharge. 300 manageable chunks.':'Reassembling the target.'},
   settled(logo){b.disabled=false;bt.textContent='Hold to discharge'+(logo?' again':'');br.textContent=logo?'Advanced tactical equipment, weapons systems, aerospace technologies and specialized industrial machinery. In 300 pieces.':'Lightning was never meant to be contained. We simply disagreed.'}};
- const on=e=>{if(!X)return;if(e.type==='pointerdown'){if(e.button)return;if(e.currentTarget===b)b.setPointerCapture(e.pointerId)}X.press(true)},off=()=>X&&X.press(false);
+ const on=e=>{if(!X||film.on)return;if(e.type==='pointerdown'){if(e.button)return;if(e.currentTarget===b)b.setPointerCapture(e.pointerId)}X.press(true)},off=()=>X&&X.press(false);
  b.addEventListener('pointerdown',on);b.addEventListener('contextmenu',e=>e.preventDefault());for(const n of ['pointerup','pointercancel','blur'])addEventListener(n,off);
  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&X){e.preventDefault();if(!e.repeat)X.press(true)}});b.addEventListener('keyup',e=>{keyed=performance.now();if(e.key===' '||e.key==='Enter')off()});b.addEventListener('blur',off);
  b.addEventListener('click',e=>{if(e.detail===0&&X&&performance.now()-keyed>600)X.fire()}); // assistive technology clicks without holding
  const still=()=>{$('.trigger').hidden=true;st.style.background='#050404 url(assets/img/split-7.jpg) 50% 20%/contain no-repeat';st.classList.add('split');br.textContent='Advanced tactical equipment, weapons systems, aerospace technologies and specialized industrial machinery.'};
- const go=()=>{try{X=TNSSplit(st,ui);X.S.cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')on(e)});window.__split=X}catch(e){console.error(e);still()}};
- if(window.THREE&&window.FX)setTimeout(go,40);else still()}
+ const go=()=>{try{X=TNSSplit(st,ui);X.S.cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')on(e)});window.__split=X}catch(e){console.error(e);still();X=null}film.ready(X)};
+ if(window.THREE&&window.FX)setTimeout(go,40);else{still();setTimeout(()=>film.ready(null))}}
 
 /* ---------- armory ---------- */
 const shelf=$('#shelf');let wanted='colossus-mk2';
@@ -81,7 +82,8 @@ function pick(id){wanted=id;if(armory)armory.show(id)}
    $$('button',shelf).forEach(b=>{const on=b.dataset.item===id;b.setAttribute('aria-pressed',on);if(on){const l=b.offsetLeft-20;if(l<shelf.scrollLeft||b.offsetLeft+b.offsetWidth>shelf.scrollLeft+shelf.clientWidth)shelf.scrollTo({left:l,behavior:calm?'auto':'smooth'})}})}};
  shelf.addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(b)pick(b.dataset.item)});
  $('#i-act').addEventListener('click',()=>armory&&armory.act());$('#i-save').addEventListener('click',()=>armory&&armory.save());
- if(window.THREE&&window.FX)soon(sec,()=>{try{armory=window.__armory=TNSArsenal(sec,ui);armory.show(wanted)}catch(e){console.error(e);sec.hidden=true}});else sec.hidden=true}
+ film.armory=()=>{if(!armory)try{armory=window.__armory=TNSArsenal(sec,ui);if(!film.on)armory.show(wanted)}catch(e){console.error(e);sec.hidden=true}return armory};film.back=()=>armory&&armory.show(wanted);
+ if(window.THREE&&window.FX)soon(sec,film.armory);else sec.hidden=true}
 
 /* ---------- invasion of Scarrow ---------- */
 {const sec=$('#scarrow'),hud=$('#hud'),cross=$('#cross'),go=$('#sc-go'),t=$('#sc-t');let G=null,best=0,lt=-1,lh=-1;try{best=+localStorage.getItem('tns-scarrow')||0}catch{}
@@ -94,7 +96,57 @@ function pick(id){wanted=id;if(armory)armory.show(id)}
     $('span',go).textContent='Intercept again';go.focus({preventScroll:true})}};
  go.addEventListener('click',()=>G&&G.start());$('#h-quit').addEventListener('click',()=>G&&G.stop(null));$('#h-cata').addEventListener('click',()=>G&&G.cataclyse());
  new IntersectionObserver(e=>{if(!e[0].isIntersecting&&G&&G.mode==='play')G.stop(null)},{threshold:.3}).observe(sec);
- if(window.THREE&&window.FX)soon(sec,()=>{try{G=window.__invasion=TNSInvasion(sec,ui)}catch(e){console.error(e);go.hidden=true;$('.how').hidden=true}});else{go.hidden=true;$('.how').hidden=true}}
+ film.invasion=()=>{if(!G)try{G=window.__invasion=TNSInvasion(sec,ui)}catch(e){console.error(e);go.hidden=true;$('.how').hidden=true}return G};
+ if(window.THREE&&window.FX)soon(sec,film.invasion);else{go.hidden=true;$('.how').hidden=true}}
+
+/* ---------- film: synchronized with the voice recording ---------- */
+{const st=$('#entrance'),reel=$('#reel'),cap=$('#cap'),bar=$('#bar i'),audio=$('#audio'),gate=$('#gate'),trig=$('.trigger'),again=$('#replay'),pb=$('#pause');
+ // start, end, caption, fine print
+ const LINES=[[0,1.8,'We used to build ships.'],[2.1,3.3,'Then someone asked …'],[3.32,4.8,'what else we could build.'],[5.1,7.1,'The transition was neither immediate …'],[7.13,9.1,'nor entirely voluntary.'],[9.45,11.1,'When a fleet came for Scarrow,'],[11.15,12.9,'we requested authorization.'],[13.05,14.8,'The fleet did not wait.'],[15.05,17.3,'The survivors are now company property.'],[17.7,19.35,'We bred dragons.'],[19.4,20.55,'For their fire.'],[20.68,23.7,'We put one hundred million volts … in a bottle.'],[23.92,25.1,'We opened a door …'],[25.13,27,'and refined what came through.'],[27.3,29.9,'We strongly advise against looking back.'],[30.25,32.5,'Armor that carries the weight of an army.'],[32.58,34.95,'A shield that puts enemy fire to work.'],[35.1,36.25,'And a fortress …'],[36.28,37.5,'that walks.'],[37.8,41.2,'Technological superiority is not the end of conflict,'],[41.28,43.4,'but the beginning of its resolution.'],[43.7,45.3,'TNS.'],[45.42,46.25,'Tactical'],[46.3,47.4,'Negotiation'],[47.46,48.6,'Solutions.'],[48.8,50.2,'Let’s negotiate.'],[50.38,52.55,'Your trust is our most valuable asset.',1],[52.65,55.1,'Your curiosity, considerably less so.',1],[55.2,57,'If you need to know, you’ll know.',1]];
+ // start, picture or live 3D scene
+ const SHOTS=[[0,'shipyard'],[2,'facility'],[5,'transition'],[9.25,'#fleet'],[14.95,'scarrow'],[17.55,'dragon'],[19.3,'dragons-breath'],[20.55,'#rock'],[23.75,'cuth-than'],[25.05,'#black-ichor','cuth-than'],[30.1,'taurus'],[32.5,'#dragon-skin-shield','dragon-skin-shield'],[35,'#colossus-mk2','colossus'],[37.65,'kessler'],[43.5,'#rock']];
+ let X=null,quiet=false,cue=0,shot=-1,line=-1,lent=[];
+ const pic=n=>{let i=$(`img[data-n="${n}"]`,reel);if(!i){i=new Image();i.alt='';i.dataset.n=n;i.src=src(n);reel.append(i)}return i};
+ const borrow=S=>{if(S&&!lent.includes(S)){lent.push(S);S.home=S.cv.parentNode;reel.append(S.cv)}return S};
+ const warm=id=>()=>{const a=film.armory();if(a){borrow(a.S);a.S.on=false;a.show(id)}};
+ const volley=()=>armory&&armory.act();
+ const CUES=[[.4,()=>{const g=film.invasion();if(g){borrow(g.S);g.S.on=false}}],[2.5,warm('dragon-skin-shield')],[5.6,warm('colossus-mk2')],[7.6,warm('black-ichor')],
+  [9.3,()=>{const g=film.invasion();if(g)for(let i=0;i<4;i++)g._.spawn(i===1)}],[10.6,()=>{const g=film.invasion();if(g)for(let i=0;i<3;i++)g._.spawn(i===0)}],
+  ...[14.0,14.25,14.45,14.6].map(t=>[t,()=>{const g=film.invasion(),s=g&&g._.ships().slice().sort((a,b)=>b.u-a.u)[0];if(s)g._.kill(s)}]),
+  [20.85,()=>X&&X.press(true)],[22.5,()=>X&&X.press(false)],[26.6,volley],[33.15,volley],[34.1,volley],[36,volley],[49.7,()=>{if(!X)return;FX.snd.vol(quiet?0:1);X.fire()}]];
+ const lit=S=>{for(const s of [X&&X.S,...lent])if(s){s.on=s===S;s.kick();s.cv.classList.toggle('on',s===S)}};
+ const enter=i=>{const [,a,still]=SHOTS[i];let S=null,el=null;
+   if(a==='#rock'){S=X&&X.S;if(!S)el=pic('split-7')}
+   else if(a==='#fleet'){const g=film.invasion();if(g)S=borrow(g.S);else el=pic('scarrow')}
+   else if(a[0]==='#'){const A=film.armory();if(A&&A.made[a.slice(1)]){S=borrow(A.S);A.show(a.slice(1))}else el=pic(still)}
+   else el=pic(a);
+   reel.classList.toggle('on',!(S&&X&&S===X.S));lit(S);$$('img',reel).forEach(x=>x.classList.toggle('on',x===el));
+   for(const n of SHOTS.slice(i+1,i+3))if(n[1][0]!=='#')pic(n[1])};
+ const tick=()=>{if(!film.on)return;const t=audio.currentTime;
+   while(cue<CUES.length&&t>=CUES[cue][0]){if(t-CUES[cue][0]<1.6||cue<4)CUES[cue][1]();cue++}
+   let s=0;SHOTS.forEach((x,i)=>{if(t>=x[0])s=i});if(s!==shot){shot=s;enter(s)}
+   const i=LINES.findIndex(l=>t>=l[0]&&t<l[1]);if(i!==line){line=i;cap.classList.toggle('on',i>=0);if(i>=0){cap.textContent=LINES[i][2];cap.classList.toggle('fine',!!LINES[i][3])}}
+   bar.style.transform=`scaleX(${t/(audio.duration||57)})`;requestAnimationFrame(tick)};
+ const seen=()=>{try{sessionStorage.setItem('tns-film','1')}catch{}};
+ const ready=()=>{st.classList.remove('wait');gate.hidden=true;again.hidden=false;if(X)trig.hidden=false};
+ const mix=()=>{audio.muted=quiet;snd&&snd.vol(quiet?0:.4)};
+ const begin=async q=>{quiet=q;audio.muted=q;audio.currentTime=0;await audio.play();film.on=true;cue=0;shot=line=-1;mix();snd&&!q&&snd.wake();if(X){X.rock();st.classList.remove('split')}ready();seen();pb.textContent='Pause';st.classList.add('playing');requestAnimationFrame(tick)};
+ const end=()=>{if(!film.on)return;film.on=false;audio.pause();X&&X.press(false);snd&&(snd.drone(0),snd.vol(1));cap.classList.remove('on');st.classList.remove('playing');reel.classList.remove('on');
+   for(const S of lent){S.cv.classList.remove('on');S.home.prepend(S.cv)}
+   const L=lent;lent=[];for(const S of [X&&X.S,...L])if(S){const r=S.cv.getBoundingClientRect();S.on=r.bottom>-60&&r.top<innerHeight+60;S.kick()}
+   film.back();again.textContent='Replay the film';if(document.activeElement===document.body&&X)$('#charge').focus({preventScroll:true})};
+ const start=q=>begin(q).catch(()=>{ready()});
+ $('#enter').addEventListener('click',()=>start(false));$('#mute').addEventListener('click',()=>start(true));$('#nofilm').addEventListener('click',()=>{seen();ready()});
+ again.addEventListener('click',()=>start(!!snd&&!snd.on));$('#skip').addEventListener('click',end);audio.addEventListener('ended',end);
+ pb.addEventListener('click',()=>{if(audio.paused){audio.play();pb.textContent='Pause'}else{audio.pause();X&&X.press(false);pb.textContent='Resume'}});
+ sb.addEventListener('click',()=>{if(film.on){quiet=!snd.on;mix()}});
+ document.addEventListener('visibilitychange',()=>{if(film.on&&document.hidden&&!audio.paused){audio.pause();pb.textContent='Resume'}});
+ addEventListener('keydown',e=>{if(film.on&&e.key==='Escape')end()});
+ new IntersectionObserver(e=>{if(film.on&&e[e.length-1].intersectionRatio<.4)end()},{threshold:[0,.2,.4,.6]}).observe(st);
+ st.classList.add('wait');
+ film.ready=x=>{X=x;let old=false;try{old=!!sessionStorage.getItem('tns-film')}catch{}
+   if(calm||old||location.hash||scrollY>80||document.hidden)return ready();
+   begin(!!snd&&!snd.on).catch(()=>{st.classList.remove('wait');trig.hidden=true;gate.hidden=false})}}
 
 /* ---------- spectre lens ---------- */
 const lens=$('#lens');let lensHeld=0,lensVis=false;

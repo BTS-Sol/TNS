@@ -62,4 +62,4 @@ S.frame=(dt,t)=>{U.uT.value=t;P.tick(t,S.cv.height);S.U.uA.value*=exp(-dt*3);cd-
   if(S.flash<.02)S.flashC.setRGB(1,.7,.45);U.uB.value+=((.35+land*.7)-U.uB.value)*(1-exp(-dt));
   if(cz>0){const k=1.5-cz;cz-=dt;w.copy(m2).project(S.cam);const H=S.U.uH.value;H.set(w.x*.5+.5,w.y*.5+.5,.15,min(1,k/1.2)**1.6);if(cz<=0){H.w=0;S.flash=1.4;S.shake=calm?0:.8;S.U.uA.value=calm?0:.05;snd.thunder();snd.boom(2);P.burst(m2,1500,42,[5,4,9],2,.3);for(const s of ships.slice())if(s.m.position.distanceTo(m2)<62)kill(s)}}else S.U.uH.value.w=0;
   ui.aim(aim,play)};
-return{start,stop,cataclyse,S,get mode(){return mode},_:{ships:()=>ships,aim,near,shoot,set land(v){land=v}}}};
+return{start,stop,cataclyse,S,get mode(){return mode},_:{ships:()=>ships,spawn,kill,aim,near,shoot,set land(v){land=v}}}};

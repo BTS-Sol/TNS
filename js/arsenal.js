@@ -59,7 +59,7 @@ const ITEMS={
       const gt=max(0,v-.12),y=c.p.y-3.6*gt*gt,sp=max(0,gt-sqrt(c.p.y/3.6)),fl=y<.03;const wob=1+.25*sin(v*14+c.a);if(!fl){pp.set(c.p.x+cos(c.a)*gt*.2,y,c.p.z+sin(c.a)*gt*.25);sc.set(1/wob*.9,1+gt*1.6,1/wob*.9).multiplyScalar(1)}else{const m=1-exp(-sp*2.6);pp.set(c.p.x+cos(c.a)*m*(.35+c.r*.8),.012,c.p.z+.15+sin(c.a)*m*(.3+c.r*.7));sc.set(1+m*2.1,.12,1+m*1.7)}drop.setMatrixAt(i,M4(pp,q,sc))});wall.instanceMatrix.needsUpdate=drop.instanceMatrix.needsUpdate=true}}}},
 
 /* ===== Infernal Mask ===== */
-'infernal-mask':{verb:'Speak: DOWN',cam:[0,2.15,8.6],look:[0,1.86,0],rim:[0xff2a10,3.4,0x8fbcff,2.2],key:58,film:true,
+'infernal-mask':{verb:'Speak: DOWN',cam:[0,2.15,8.6],look:[0,1.86,0],rim:[0xff2a10,3.4,0x8fbcff,2.2],key:58,film:'infernal-mask.html',
  async mk(){const m=await TNSMask.model(),G=new THREE.Group(),W=['DOWN','STOP','TEAR'];m.mask.scale.setScalar(.72);m.mask.position.y=1.72;G.add(m.mask);m.mask.traverse(o=>{if(o.material&&o.material.envMapIntensity)o.material.envMapIntensity=.9});
   const st=new THREE.Mesh(cylZ(.06,.06,.8,20),m.dark);st.position.set(0,.4,-.22);const ft=sh(new THREE.Mesh(cylZ(.5,.44,.07,48),m.dark));ft.position.set(0,.035,-.22);G.add(st,ft);
   const N=90,rnd=rng(3),deb=sh(new THREE.InstancedMesh(new THREE.BoxGeometry(.17,.12,.22),std(0x4a3f36,.4,.6),N*6));deb.frustumCulled=false;scene.add(deb);deb.visible=false;const D=[...Array(N)].map(()=>{const a=rnd()*2*PI,r=1.9+rnd()*3.6;return{p:V(cos(a)*r,.5+rnd()*3.2,sin(a)*r*.7-.8),e:new THREE.Euler(rnd()*6,rnd()*6,rnd()*6),w:rnd()-.5,k:rnd()}}),bit=[];for(let i=0;i<6;i++)bit.push([(i%3-1)*.17,(i>2?.06:-.06),0,rnd()-.5,rnd()-.5,rnd()-.5]);

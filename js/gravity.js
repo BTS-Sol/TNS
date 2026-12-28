@@ -2,7 +2,7 @@
 TNSForge.packs.push(K=>{const {S,scene,std,lit,sh,P,B,M4,inst,hit,pt,key,cylZ,ui,plate,horn,hull,rb,bone,ease,TAU,floor:ground,dressed,round}=K,{calm,clamp,mix,sst,V,rng,GLSL,BUMP,snd}=FX,{sin,cos,PI,abs,min,max,hypot,sqrt,exp,random}=Math,Y=V(0,1,0);
 return{
 /* ===== Hellraiser ===== */
-'hellraiser':{verb:'Redefine the territory',cam:[0,1.6,8.4],look:[0,1.6,0],rim:[0xff3a18,5,0x9fc0ff,3.4],key:70,
+'hellraiser':{verb:'Redefine the territory',film:'#screening',cam:[0,1.6,8.4],look:[0,1.6,0],rim:[0xff3a18,5,0x9fc0ff,3.4],key:70,
  async mk(){const G=new THREE.Group(),Sp=new THREE.Group(),st0=FX.stars(scene,1500,120,8);st0.material.fog=false;st0.visible=false;G.add(Sp);
   /* a world, before and after */
   const RP=2.05,C=V(.55,1.25,-3.1),U={uT:{value:0},uH:{value:V(0,0,1)},uR:{value:-1},uS:{value:1},uC:{value:0},uF:{value:0},uSun:{value:V(-.62,.50,.60).normalize()},uA:{value:1}};

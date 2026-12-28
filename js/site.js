@@ -46,7 +46,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 if(snd){const show=()=>{sb.textContent=snd.on?'Sound on':'Sound off';sb.setAttribute('aria-pressed',snd.on)};show();sb.addEventListener('click',()=>{snd.on=!snd.on;show();if(snd.on)snd.clank(.3)})}else sb.hidden=true;
 
 /* ---------- scroll choreography ---------- */
-const CH=[['entrance','Operation Split 7'],['universe','The company'],['scarrow','Scarrow'],['aftermath','Aftermath'],['armory','The armory'],['divisions','Five divisions'],['catalogue','Catalogue'],['contact','Contact']],rail=$('#rail');if(!GL)CH.splice(CH.findIndex(c=>c[0]==='armory'),1);rail.innerHTML=CH.map(([id,n])=>`<a href="#${id}"><span>${n}</span></a>`).join('');const marks=$$('a',rail);let mark=-1;
+const CH=[['entrance','Operation Split 7'],['universe','The company'],['scarrow','Scarrow'],['aftermath','Aftermath'],['armory','The armory'],['screening','Hellraiser film'],['divisions','Five divisions'],['catalogue','Catalogue'],['contact','Contact']],rail=$('#rail');if(!GL)CH.splice(CH.findIndex(c=>c[0]==='armory'),1);rail.innerHTML=CH.map(([id,n])=>`<a href="#${id}"><span>${n}</span></a>`).join('');const marks=$$('a',rail);let mark=-1;
 const doors=$$('.door'),reels=$$('.scenes').map(r=>({v:$$('.view img',r),s:$$('article',r),i:0}));let lastY=scrollY,queued=false;
 function onScroll(){queued=false;const h=innerHeight,y=scrollY;
   nav.classList.toggle('solid',y>h*.8);nav.classList.toggle('away',y>lastY+2&&y>h&&!nav.classList.contains('open')?true:y<lastY-2||y<h?false:nav.classList.contains('away'));lastY=y;
@@ -91,7 +91,7 @@ const turn=d=>pick(LIVE[(LIVE.indexOf(wanted)+d+LIVE.length)%LIVE.length]);$$('[
 {const sec=$('#armory'),meter=$('#i-meter');let ahead=0;
  addEventListener('keydown',e=>{if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||film.on||dlg.open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.closest('.rack'))return;const r=sec.getBoundingClientRect();if(sec.hidden||r.top>innerHeight*.4||r.bottom<innerHeight*.6)return;e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)});
  const ui={say:t=>$('#i-say').textContent=t,meter:k=>{meter.hidden=k<0;meter.style.setProperty('--k',k)},save:v=>$('#i-save').hidden=!v,verb:t=>$('#i-act span').textContent=t,load:v=>sec.classList.toggle('loading',v),
-  item(id,I){const p=by(id);sec.dataset.div=p.div;$('#i-kind').textContent=p.kind;$('#i-name').textContent=p.name;$('#i-act span').textContent=I.verb;$('#i-say').textContent=p.line;$('#i-film').hidden=!I.film;$('#i-spec').dataset.open=id;$('#i-save').hidden=true;meter.hidden=true;const n=LIVE.indexOf(id);$('#i-count').textContent=`${n+1} of ${LIVE.length}`;$('#i-next').textContent=`Next: ${by(LIVE[(n+1)%LIVE.length]).name}`;clearTimeout(ahead);ahead=setTimeout(()=>{if(armory&&armory.S.on&&!film.on)armory.pre(LIVE[(n+1)%LIVE.length])},3200);
+  item(id,I){const p=by(id);sec.dataset.div=p.div;$('#i-kind').textContent=p.kind;$('#i-name').textContent=p.name;$('#i-act span').textContent=I.verb;$('#i-say').textContent=p.line;$('#i-film').hidden=!I.film;if(I.film)$('#i-film').href=I.film;$('#i-spec').dataset.open=id;$('#i-save').hidden=true;meter.hidden=true;const n=LIVE.indexOf(id);$('#i-count').textContent=`${n+1} of ${LIVE.length}`;$('#i-next').textContent=`Next: ${by(LIVE[(n+1)%LIVE.length]).name}`;clearTimeout(ahead);ahead=setTimeout(()=>{if(armory&&armory.S.on&&!film.on)armory.pre(LIVE[(n+1)%LIVE.length])},3200);
    $$('button',shelf).forEach(b=>{const on=b.dataset.item===id;b.setAttribute('aria-pressed',on);if(on){const l=b.offsetLeft-20;if(l<shelf.scrollLeft||b.offsetLeft+b.offsetWidth>shelf.scrollLeft+shelf.clientWidth)shelf.scrollTo({left:l,behavior:calm?'auto':'smooth'})}})}};
  shelf.addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(b)pick(b.dataset.item)});
  $('#i-act').addEventListener('click',()=>armory&&armory.act());$('#i-save').addEventListener('click',()=>armory&&armory.save());
@@ -112,6 +112,11 @@ const turn=d=>pick(LIVE[(LIVE.indexOf(wanted)+d+LIVE.length)%LIVE.length]);$$('[
  film.invasion=()=>{if(!G)try{G=window.__invasion=TNSInvasion(sec,ui)}catch(e){console.error(e);go.hidden=true;$('.how').hidden=true}return G};
  if(window.THREE&&window.FX)soon(sec,film.invasion);else{go.hidden=true;$('.how').hidden=true}}
 
+/* ---------- screening room ---------- */
+{const v=$('#hr-film'),s=$('#screening'),hush=k=>snd&&snd.vol(k);v.controls=false;const play=()=>{v.controls=true;v.play().catch(()=>{})};
+ $('#hr-play').addEventListener('click',()=>{play();v.focus({preventScroll:true});s.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})});
+ v.addEventListener('click',()=>{if(!v.controls)play()});v.addEventListener('play',()=>{s.classList.add('on');hush(0)});v.addEventListener('pause',()=>hush(1));v.addEventListener('ended',()=>{s.classList.remove('on');v.controls=false;v.load()});
+ new IntersectionObserver(e=>{if(!e[0].isIntersecting&&!document.fullscreenElement)v.pause()}).observe(v)}
 /* ---------- film: synchronized with the voice recording ---------- */
 {const st=$('#entrance'),reel=$('#reel'),cap=$('#cap'),bar=$('#bar i'),audio=$('#audio'),gate=$('#gate'),trig=$('.trigger'),again=$('#replay'),pb=$('#pause');
  // start, end, caption, fine print

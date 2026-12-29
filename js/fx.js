@@ -58,12 +58,14 @@ function stage(el,o={}){
   let last=0,slow=0,cnt=0,first=0,capped=false,tier='';const tiers={};
   // every scene keeps its own resolution, so a heavy one does not blur the next
   S.tier=k=>{tiers[tier]=[S.q,first];tier=k;const [q,f]=tiers[k]||[1,0];first=f;slow=cnt=0;if(q!==S.q){S.q=q;size()}};
-  const loop=ms=>{if(!S.on||document.hidden){S.run=false;return}requestAnimationFrame(loop);const raw=(ms-last)/1000,dt=clamp(raw,0,.05);last=ms;S.t+=dt;
+  // a stage on hold rests while it sits in its own section
+  const rest=()=>S.hold&&cv.parentNode===el;
+  const loop=ms=>{if(!S.on||rest()||document.hidden){S.run=false;return}requestAnimationFrame(loop);const raw=(ms-last)/1000,dt=clamp(raw,0,.05);last=ms;S.t+=dt;
     // lower the resolution step by step on slow graphics hardware; undo it when the browser itself caps the frame rate
     if(raw<.5){slow+=raw;if(++cnt===45){const a=slow/45;if(a>.030&&!capped){if(S.q>.62){first=first||a;S.q*=.78;size()}else if(a>first*.94&&a<.045){capped=true;for(const k in tiers)delete tiers[k];S.q=1;size()}}slow=cnt=0}}
     S.shake*=exp(-dt*5);S.flash*=exp(-dt*7);S.frame&&S.frame(dt,S.t);S.draw()};
   S.cost=(n=20)=>{const g=R.getContext(),b=new Uint8Array(4),t=performance.now();for(let i=0;i<n;i++){S.frame&&S.frame(.001,S.t);S.draw()}g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);return+((performance.now()-t)/n).toFixed(1)};
-  S.kick=()=>{if(!S.run&&S.on&&!document.hidden){S.run=true;last=performance.now();requestAnimationFrame(loop)}};
+  S.kick=()=>{if(!S.run&&S.on&&!rest()&&!document.hidden){S.run=true;last=performance.now();requestAnimationFrame(loop)}};
   new IntersectionObserver(e=>{S.on=e[e.length-1].isIntersecting;S.kick()},{rootMargin:'60px'}).observe(el);
   document.addEventListener('visibilitychange',S.kick);
   addEventListener('pointermove',e=>{if(!S.on)return;const r=cv.getBoundingClientRect();S.ptr.x=(e.clientX-r.left)/r.width*2-1;S.ptr.y=1-(e.clientY-r.top)/r.height*2;S.ptr.in=e.clientY>r.top&&e.clientY<r.bottom},{passive:true});

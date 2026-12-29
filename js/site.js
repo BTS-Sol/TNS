@@ -99,17 +99,20 @@ const turn=d=>pick(LIVE[(LIVE.indexOf(wanted)+d+LIVE.length)%LIVE.length]);$$('[
  if(GL)soon(sec,film.armory);else sec.hidden=true}
 
 /* ---------- invasion of Scarrow ---------- */
-{const sec=$('#scarrow'),hud=$('#hud'),cross=$('#cross'),go=$('#sc-go'),t=$('#sc-t');let G=null,best=0,lt=-1,lh=-1;try{best=+localStorage.getItem('tns-scarrow')||0}catch{}
+{const sec=$('#scarrow'),bf=$('#sc-film'),bp=$('#sc-pause'),hud=$('#hud'),cross=$('#cross'),go=$('#sc-go'),t=$('#sc-t');let G=null,best=0,lt=-1,lh=-1;try{best=+localStorage.getItem('tns-scarrow')||0}catch{}
  const ui={score:s=>$('#h-score').textContent=s.toLocaleString('en-US'),land:n=>$('#h-land').textContent=n+' of 3',cata:v=>$('#h-cata').disabled=!v,
   time:s=>{s=Math.ceil(s);if(s!==lt)$('#h-time').textContent=lt=s},heat:(k,o)=>{k=Math.round(k*100)/100;if(k!==lh||o){lh=k;$('#h-heat i').style.transform=`scaleX(${k})`}$('#h-heat').classList.toggle('over',o)},
-  state:s=>{const p=s==='play';sec.classList.toggle('playing',p);hud.hidden=cross.hidden=!p;if(p)sec.scrollIntoView({behavior:'auto'})},
+  state:s=>{const p=s==='play';sec.classList.toggle('playing',p);if(G){G.S.hold=!p;G.S.kick()}reel();hud.hidden=cross.hidden=!p;if(p)sec.scrollIntoView({behavior:'auto'})},
   aim:(a,p)=>{if(p)cross.style.transform=`translate(${(a.x+1)/2*sec.clientWidth}px,${(1-a.y)/2*sec.clientHeight}px)`},
   end:(win,s,k)=>{if(win===null){t.textContent='The Gorgonites did not wait for diplomatic procedures to conclude. They will not wait for you either.'}else{const rec=s>best;if(rec){best=s;try{localStorage.setItem('tns-scarrow',s)}catch{}}
     t.innerHTML=`<span class="score">${win?'The invasion was successfully repelled.':'The Gorgonites have made landfall.'}<br>${s.toLocaleString('en-US')} points, ${k} ships.${rec?' New best.':` Best: ${best.toLocaleString('en-US')}.`}</span><br>${win?'The surviving Gorgonites are now company property.':'Battle droids and ground personnel have been deployed to the surface.'}`}
     $('span',go).textContent='Intercept again';go.focus({preventScroll:true})}};
+ // the battle film behind the text; the game takes over the picture while it is being played
+ let near=false,still=calm||!!(navigator.connection&&navigator.connection.saveData);const reel=()=>{const p=near&&!still&&!document.hidden&&!sec.classList.contains('playing');if(p)bf.play().catch(()=>{});else bf.pause();bp.textContent=still?'Play background film':'Pause background film'};
+ new IntersectionObserver(e=>{near=e[e.length-1].isIntersecting;reel()},{rootMargin:'200px'}).observe(sec);document.addEventListener('visibilitychange',reel);bp.addEventListener('click',()=>{still=!still;reel()});reel();
  go.addEventListener('click',()=>G&&G.start());$('#h-quit').addEventListener('click',()=>G&&G.stop(null));$('#h-cata').addEventListener('click',()=>G&&G.cataclyse());
  new IntersectionObserver(e=>{if(!e[0].isIntersecting&&G&&G.mode==='play')G.stop(null)},{threshold:.3}).observe(sec);
- film.invasion=()=>{if(!G)try{G=window.__invasion=TNSInvasion(sec,ui)}catch(e){console.error(e);go.hidden=true;$('.how').hidden=true}return G};
+ film.invasion=()=>{if(!G)try{G=window.__invasion=TNSInvasion(sec,ui);G.S.hold=true}catch(e){console.error(e);go.hidden=true;$('.how').hidden=true}return G};
  if(window.THREE&&window.FX)soon(sec,film.invasion);else{go.hidden=true;$('.how').hidden=true}}
 
 /* ---------- screening room ---------- */

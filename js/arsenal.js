@@ -40,24 +40,6 @@ const ITEMS={
     const e=k-1.05;art.visible=e>0&&back<1;if(art.visible){au.uK.value=mix(.02,1.18,1-exp(-e*3.4))*(1-back)+.03*e;au.uB.value=(1.1+exp(-e*2.4)*5)*(1-back);art.rotation.y=e*.22;art.rotation.z=e*.05;pt.color.setRGB(.7,.6,1);pt.position.set(0,1.7,1);pt.intensity=16*exp(-e*1.2)+3*(1-back)}else pt.intensity=im*12;
     if(back>=1&&k<50){t0=-99;ui.save(false)}key.intensity=60*(live?1:k<1.05?1-im*.7:mix(.12,1,back))}}}},
 
-/* ===== Liquidifier ===== */
-'liquidifier':{verb:'Touch the wall',cam:[.3,1.75,8],look:[.1,1.35,0],rim:[0xffa020,3,0x9fc0ff,1.6],key:75,
- async mk(){const G=new THREE.Group(),g=new THREE.Group(),dk=std(0x16171a,.6,.55),ti=std(0x5a5d63,.95,.3),cyl=(r,r2,h,y,m,n=48)=>{const c=sh(new THREE.Mesh(cylZ(r,r2,h,n),m));c.position.y=y;g.add(c);return c};
-  const cv=document.createElement('canvas');cv.width=512;cv.height=2048;const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,512,2048);x.strokeStyle='#fff';x.lineWidth=7;const K=RUNE();for(let i=0;i<14;i++)for(let j=0;j<4;j++){x.save();x.translate(j*128+18,i*146+20);x.scale(.92,.92);x.stroke(new Path2D(K[(i*2+j)%3]));x.restore()}const tx=new THREE.CanvasTexture(cv),rm=std(0x5a5d63,.95,.3,{emissive:new THREE.Color(.65,.82,1),emissiveMap:tx,emissiveIntensity:1.5});
-  cyl(.17,.17,2.9,1.05,rm);cyl(.2,.2,.1,2.5,ti);cyl(.2,.13,.14,2.62,ti);cyl(.175,.175,.03,-.43,lit(1.6,2.4,4));cyl(.23,.23,.12,-.52,ti);cyl(.19,.19,1.35,-1.25,dk);for(let i=0;i<13;i++){const r=sh(new THREE.Mesh(new THREE.TorusGeometry(.19,.022,8,36),dk));r.rotation.x=PI/2;r.position.y=-.7-i*.092;g.add(r)}cyl(.24,.21,.14,-1.98,ti);g.scale.setScalar(.62);
-  const piv=new THREE.Group();piv.add(g);G.add(piv);
-  const NX=15,NY=15,NZ=2,n=NX*NY*NZ,s=.185,con=std(0x3c3935,.05,.95,{envMapIntensity:.3}),liq=std(0x2a2622,.75,.12);con.onBeforeCompile=o=>{o.vertexShader='varying vec3 vL;\n'+o.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=(instanceMatrix*vec4(position,1.)).xyz;');o.fragmentShader='varying vec3 vL;'+GLSL+BUMP+o.fragmentShader.replace('#include <color_fragment>','float q=fbm(vL*3.);diffuseColor.rgb*=.35+1.1*q*fbm(vL*17.)*1.7;').replace('#include <normal_fragment_maps>','normal=bumpN(normal,-vViewPosition,fbm(vL*12.)*.05);')};
-  const wall=sh(new THREE.InstancedMesh(new THREE.BoxGeometry(s*1.002,s*1.002,s*1.002),con,n)),drop=sh(new THREE.InstancedMesh(new THREE.SphereGeometry(s*.62,12,9),liq,n));wall.frustumCulled=drop.frustumCulled=false;G.add(wall,drop);
-  const C=[];for(let i=0;i<NX;i++)for(let j=0;j<NY;j++)for(let k=0;k<NZ;k++){const p=V(.62+i*s,s/2+j*s,-.45-k*s);C.push({p,d:hypot(p.x-.95,p.y-1.75)*.52+random()*.14,a:random()*2*PI,r:random()})}
-  let t0=-99,hitd=0;const q=new THREE.Quaternion(),z=V(.0001,.0001,.0001),one=V(1,1,1),sc=V(),pp=V(),T=V(.95,1.75,-.35);
-  return{g:G,yaw:-.12,act(t){if(t-t0<6.4)return;t0=t;hitd=0;ui.say('Five million volts, on contact.')},off(){t0=-99;B.set(null)},
-   upd(dt,t){const k=t-t0,u=k-.42,sw=k<.42?sst(0,.42,k):k<1?1:1-sst(1,1.8,k);piv.position.set(-.95+sw*.55,1.15+sw*.1,.25-sw*.1);piv.rotation.set(-.08-sw*.12,0,-.32-sw*.56+(calm?0:sin(t*.8)*.02));rm.emissiveIntensity=1.3+sw*4;
-    if(u>=0&&!hitd&&k<2){hitd=1;hit(.5,.35);snd.thunder();setTimeout(snd.melt,250);const w=T.clone();G.localToWorld(w);P.burst(w,240,3.4,[5,6,11],.8,.028,-3);ui.say('What conventional tools struggle to penetrate, the Liquidifier simply turns into a liquid.')}
-    const zap=u>0&&u<.8;if(zap){const L=[],w=T.clone();G.localToWorld(w);for(let i=0;i<5;i++){const a=random()*2*PI,r=.4+u*2.6;L.push({p:FX.jag(w,w.clone().add(V(cos(a)*r,sin(a)*r*.8,.12)),.4,5),w:.016})}B.set(L,S.pos)}else B.set(null);pt.color.setRGB(.6,.78,1);pt.position.set(.8,1.8,.9);pt.intensity=(zap?50*random():0)+2;
-    const re=k>5.2?sst(5.2,6.3,k):0;C.forEach((c,i)=>{const v=u-c.d;let solid=v<0||k>50;if(re>0&&!solid){pp.copy(c.p);pp.y=c.p.y*re-(1-re)*.4;wall.setMatrixAt(i,M4(pp,q,sc.setScalar(max(.001,re))));drop.setMatrixAt(i,M4(z,q,z));return}
-      if(solid){wall.setMatrixAt(i,M4(c.p,q,one));drop.setMatrixAt(i,M4(z,q,z));return}wall.setMatrixAt(i,M4(z,q,z));
-      const gt=max(0,v-.12),y=c.p.y-3.6*gt*gt,sp=max(0,gt-sqrt(c.p.y/3.6)),fl=y<.03;const wob=1+.25*sin(v*14+c.a);if(!fl){pp.set(c.p.x+cos(c.a)*gt*.2,y,c.p.z+sin(c.a)*gt*.25);sc.set(1/wob*.9,1+gt*1.6,1/wob*.9).multiplyScalar(1)}else{const m=1-exp(-sp*2.6);pp.set(c.p.x+cos(c.a)*m*(.35+c.r*.8),.012,c.p.z+.15+sin(c.a)*m*(.3+c.r*.7));sc.set(1+m*2.1,.12,1+m*1.7)}drop.setMatrixAt(i,M4(pp,q,sc))});wall.instanceMatrix.needsUpdate=drop.instanceMatrix.needsUpdate=true}}}},
-
 /* ===== Infernal Mask ===== */
 'infernal-mask':{verb:'Speak: DOWN',cam:[0,2.15,8.6],look:[0,1.86,0],rim:[0xff2a10,3.4,0x8fbcff,2.2],key:58,film:'infernal-mask.html',
  async mk(){const m=await TNSMask.model(),G=new THREE.Group(),W=['DOWN','STOP','TEAR'];m.mask.scale.setScalar(.72);m.mask.position.y=1.72;G.add(m.mask);m.mask.traverse(o=>{if(o.material&&o.material.envMapIntensity)o.material.envMapIntensity=.9});
@@ -73,7 +55,7 @@ const ITEMS={
 
 /* ---------- stage control ---------- */
 let drag=null;Object.assign(ITEMS,TNSForge({S,scene,std,lit,sh,P,B,wave,M4,inst,tick,hit,pt,key,cylZ,ui,floor,dragging:()=>drag}));
-const NARROW={'astro-spider-mk3':1.42,'heavy-plasma-greatsword':1.24,'black-hole-gauntlet':1.1,'multicutter-3000':1.2,'black-ichor':.92}; // extra distance on portrait screens
+const NARROW={'astro-spider-mk3':1.42,'heavy-plasma-greatsword':1.24,'black-hole-gauntlet':1.1,'multicutter-3000':1.36,'black-ichor':.92}; // extra distance on portrait screens
 const made={},order=['colossus-mk2','quadcore-cataclyser','dragon-skin-shield','heavy-plasma-greatsword','hellraiser','astro-spider-mk3','liquidifier','black-hole-gauntlet','black-ichor','philosophers-shard','multicutter-3000','infernal-mask'].filter(i=>ITEMS[i]);let cur=null,want=null,yaw=0,fade=0,zoom=0;
 const cv=S.cv;cv.style.touchAction='pan-y';
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,m:0};cv.setPointerCapture(e.pointerId)});

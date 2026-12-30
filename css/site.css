@@ -95,7 +95,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* doors: images open like a hangar */
 .door{overflow:hidden;clip-path:inset(0 calc((1 - var(--o,1))*46%))}
-.door img{width:100%;height:100%;object-fit:cover;transform:scale(calc(1.22 - var(--o,1)*.22));filter:brightness(calc(.25 + var(--o,1)*.55)) contrast(1.15) saturate(.85)}
+.door img{width:100%;height:100%;object-fit:cover;transform:scale(calc(1.22 - var(--o,1)*.22));filter:brightness(calc(.25 + var(--o,1)*.70)) contrast(1.06) saturate(.95)}
 
 /* universe */
 #universe{padding-top:clamp(90px,10vw,160px)}
@@ -163,8 +163,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .rack{display:flex;gap:clamp(14px,1.6vw,26px);overflow-x:auto;scroll-snap-type:x mandatory;padding:22px var(--gut) 14px;margin-inline:calc(var(--gut)*-1);scroll-padding-inline:var(--gut);scrollbar-width:thin;scrollbar-color:var(--a) transparent}
 .rack button{flex:none;width:min(76vw,370px);scroll-snap-align:start;color:var(--dim)}
 .rack .pic{display:block;aspect-ratio:4/5;overflow:hidden}
-.rack img{width:100%;height:100%;object-fit:cover;filter:brightness(.68) contrast(1.08) saturate(.62);transition:filter .4s,transform .7s}
-.rack button:hover img,.rack button:focus-visible img{filter:brightness(.9) contrast(1.1);transform:scale(1.06)}
+.rack img{width:100%;height:100%;object-fit:cover;filter:brightness(.92) contrast(1.04) saturate(.92);transition:filter .4s,transform .7s}
+.rack button:hover img,.rack button:focus-visible img{filter:brightness(1.08) contrast(1.05);transform:scale(1.06)}
 .rack b{display:block;font-size:24px;font-stretch:114%;font-weight:800;margin-top:14px;line-height:1.15;color:var(--bone)}
 .rack button:hover b{color:var(--a)}
 .locked{margin-top:clamp(50px,7vw,110px);border-top:1.5px solid #ffffff38}
@@ -228,7 +228,7 @@ dialog[open]{animation:slide .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes slide{from{transform:translateX(60px);opacity:0}}
 dialog .shut{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;height:0}
 dialog .shut button{background:var(--black);color:var(--bone);min-width:92px;height:52px;padding:0 20px;font-weight:700;text-align:center}dialog .shut button:hover{background:var(--a);color:var(--black)}
-dialog .hero{width:100%;max-height:62dvh;aspect-ratio:16/9;object-fit:cover;filter:brightness(.8) contrast(1.12) saturate(.85)}
+dialog .hero{width:100%;max-height:62dvh;aspect-ratio:16/9;object-fit:cover;filter:brightness(.97) contrast(1.04)}
 dialog .in{padding:clamp(28px,4vw,60px);display:grid;gap:24px}
 dialog .in.bare{padding-top:90px}
 dialog h2{font-size:clamp(36px,5.2vw,84px);color:var(--a)}
@@ -273,7 +273,7 @@ dt{font-weight:750;font-size:20px;font-stretch:110%;line-height:1.25;color:var(-
  #armory header{top:76px}#armory header p{display:none}#item{bottom:88px}#i-name{font-size:clamp(34px,11vw,62px)}#item .acts{margin-top:14px;gap:4px 22px}#i-say{margin-top:10px;font-size:16px;line-height:1.4;min-height:2.8em}#shelf button{min-height:60px;padding-bottom:12px}
  .scenes .view::after{background:linear-gradient(0deg,#050404 18%,#050404b0 52%,#05040420 80%,#050404)}.scenes article{justify-content:flex-end;padding-bottom:12svh}
  #doors{flex-direction:column;height:auto}#doors a,#doors:hover a,#doors a:hover,#doors:focus-within a{flex:none;height:32svh;min-height:220px}#doors span{opacity:1}#doors div{height:auto}#doors img{filter:brightness(.55) contrast(1.15) saturate(.7)}
- .rack img{filter:brightness(.7) contrast(1.15) saturate(.7)}
+ .rack img{filter:brightness(.95) contrast(1.04) saturate(.95)}
  .locked button{grid-template-columns:minmax(0,1fr) auto}.locked span{grid-row:2;grid-column:1/-1}
  #hud{inset:70px var(--gut) auto;gap:10px 20px;font-size:15px}#hud .btn{min-height:46px;padding-inline:14px}.heat{width:116px}
  .runes{grid-template-columns:minmax(0,1fr)}.runes svg{width:120px}

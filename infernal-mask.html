@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#050404">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23a3160d'/%3E%3Cpath d='M5 25 11 7h4L9 25zm8 0 6-18h4l-6 18zm8 0 6-18h4l-6 18z' fill='%23f3e8da'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=7">
+<link rel="stylesheet" href="css/site.css?v=8">
 </head>
 <body class="mask">
 <a class="skip" href="#words-of-command">Skip to content</a>
@@ -58,7 +58,7 @@
   <div><h2>Resources</h2><ul><li><a href="downloads/TNS-Corporate-Product-Catalogue.pdf" download>Download catalogue</a></li><li><a href="legal.html">Legal and privacy</a></li></ul></div>
 </footer>
 <script src="js/vendor/three.min.js"></script>
-<script src="js/mask.js?v=7"></script>
+<script src="js/mask.js?v=8"></script>
 <script>
 {
 const nav=document.getElementById('nav'),menu=document.getElementById('menu'),set=o=>{nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',o);menu.textContent=o?'Close':'Menu'};
@@ -67,6 +67,6 @@ const solid=()=>nav.classList.toggle('solid',scrollY>innerHeight*.8);addEventLis
 document.getElementById('runes').innerHTML=[['DOWN','Forces all affected entities within a considerable radius towards the ground, biological and mechanical alike.'],['STOP','Suspends incoming projectiles and energy discharges in midair for the duration of the command.'],['TEAR','Attempts to separate and disassemble objects within a smaller radius. Less effective against materials with exceptional structural integrity.']].map(r=>`<article><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${RUNES[r[0]]}"/></svg><h3>${r[0]}</h3><p>${r[1]}</p></article>`).join('');
 }
 </script>
-<script src="js/film.js?v=7"></script>
+<script src="js/film.js?v=8"></script>
 </body>
 </html>
